@@ -597,6 +597,7 @@ export function App() {
           <MerchantsView
             screen={merchantScreen}
             merchants={merchants}
+            selectedMerchant={selected}
             form={form}
             onFormChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
             lastCredentials={lastCredentials}

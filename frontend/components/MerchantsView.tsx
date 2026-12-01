@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { MerchantResponse } from "../../src/types";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { LazyList } from "./LazyList";
 
 const MERCHANT_LIST_INITIAL = 6;
@@ -20,6 +22,7 @@ export type MerchantFormState = {
 type Props = {
   screen: MerchantScreen;
   merchants: MerchantResponse[];
+  selectedMerchant?: MerchantResponse | null;
   form: MerchantFormState;
   onFormChange: (patch: Partial<MerchantFormState>) => void;
   lastCredentials: { apiKey: string; webhookSecret: string } | null;
@@ -112,6 +115,7 @@ function MerchantFormFields({
 export function MerchantsView({
   screen,
   merchants,
+  selectedMerchant,
   form,
   onFormChange,
   lastCredentials,
@@ -122,6 +126,7 @@ export function MerchantsView({
   onDelete,
   onSelectMerchant,
 }: Props) {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   if (screen === "list") {
     return (
       <>
@@ -233,6 +238,9 @@ export function MerchantsView({
     );
   }
 
+  const merchantDisplayName = selectedMerchant?.name || form.name || "this merchant";
+  const merchantDisplayEmail = selectedMerchant?.email || form.email;
+
   return (
     <>
       <header className="page-header">
@@ -248,7 +256,7 @@ export function MerchantsView({
           <button type="button" className="btn primary" onClick={onSave}>
             Save changes
           </button>
-          <button type="button" className="btn danger" onClick={onDelete}>
+          <button type="button" className="btn danger" onClick={() => setConfirmDeleteOpen(true)}>
             Delete merchant
           </button>
           <button type="button" className="btn" onClick={() => onNavigate("list")}>
@@ -256,6 +264,23 @@ export function MerchantsView({
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title="Delete merchant?"
+        message="This permanently removes the merchant and revokes their API key and webhook secret. This action cannot be undone."
+        confirmLabel="Delete merchant"
+        cancelLabel="Cancel"
+        destructive
+        onClose={() => setConfirmDeleteOpen(false)}
+        onConfirm={onDelete}
+      >
+        <div className="confirm-dialog__entity">
+          <strong>{merchantDisplayName}</strong>
+          {merchantDisplayEmail && <span className="muted">{merchantDisplayEmail}</span>}
+          {selectedMerchant?.id && <code className="mono">{selectedMerchant.id}</code>}
+        </div>
+      </ConfirmDialog>
     </>
   );
 }
